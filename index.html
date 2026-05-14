@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>听说你想打死我？</title>
+
+<style>
+    /* ==================== 基础重置与搞怪色系 ==================== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        background-color: #0a0a0a;
+        color: #39FF14;
+        font-family: 'Comic Sans MS', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 15px;
+    }
+    .app-container {
+        width: 100%;
+        max-width: 450px;
+        background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+        border-radius: 24px;
+        border: 3px solid #FF1493;
+        box-shadow: 0 0 30px rgba(255, 20, 147, 0.4);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 85vh;
+    }
+    .header {
+        text-align: center;
+        padding: 25px 20px 15px;
+        background: rgba(255, 20, 147, 0.1);
+        border-bottom: 2px dashed #39FF14;
+    }
+    .header h1 {
+        color: #FFD700;
+        font-size: 1.6rem;
+        text-shadow: 2px 2px 0px #FF1493;
+    }
+    .content-area {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .question-card {
+        background: #111;
+        padding: 25px 20px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+        border: 2px solid #00FFFF;
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .question-text {
+        font-size: 1.3rem;
+        font-weight: bold;
+        text-align: center;
+        line-height: 1.5;
+        color: #00FFFF;
+    }
+    .options-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .option-btn {
+        width: 100%;
+        background: #1c1c1c;
+        color: #39FF14;
+        border: 2px solid #39FF14;
+        padding: 16px 20px;
+        border-radius: 30px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s ease-out;
+        text-align: left;
+    }
+    .option-btn:hover {
+        background: #39FF14;
+        color: #000;
+    }
+    .essay-area {
+        display: none; /* 默认隐藏 */
+    }
+    .essay-area.active {
+        display: block;
+    }
+    textarea {
+        width: 100%;
+        height: 150px;
+        background: #000;
+        color: #39FF14;
+        border: 2px solid #FFD700;
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 1rem;
+        resize: none;
+        outline: none;
+    }
+    .warning {
+        color: #FF4500;
+        font-weight: bold;
+        margin-top: 10px;
+        min-height: 24px;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+    .submit-btn {
+        background: #39FF14;
+        color: #000;
+        border: none;
+        padding: 16px 20px;
+        border-radius: 30px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 15px;
+    }
+    .footer {
+        padding: 15px 20px 25px;
+        text-align: center;
+        border-top: 1px solid #333;
+    }
+    .progress-text {
+        color: #aaa;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+    .progress-bar-bg {
+        width: 100%;
+        height: 8px;
+        background: #333;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    .progress-bar-fill {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #FF1493, #FFD700);
+        border-radius: 4px;
+        transition: width 0.5s ease-out;
+    }
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        padding: 20px;
+    }
+    .modal-overlay.active {
+        display: flex;
+    }
+    .modal-content {
+        background: #1a1a1a;
+        border-radius: 20px;
+        border: 3px solid #FFD700;
+        width: 100%;
+        max-width: 420px;
+        max-height: 80vh;
+        display: flex;
+        flex-direction: column;
+    }
+    .modal-header {
+        padding: 20px;
+        text-align: center;
+        border-bottom: 1px solid #333;
+    }
+    .modal-header h2 {
+        color: #FFD700;
+        font-size: 1.4rem;
+    }
+    .modal-body {
+        padding: 20px;
+        overflow-y: auto;
+        white-space: pre-line; /* 保留换行符 */
+        color: #ddd;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+    .modal-footer {
+        padding: 15px 20px 25px;
+        border-top: 1px solid #333;
+    }
+    .modal-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #39FF14, #00CED1);
+        color: #000;
+        border: none;
+        padding: 15px;
+        border-radius: 30px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>🤪 听说你想打死我？ 🤪</h1>
+    </div>
+
+    <div class="content-area">
+        <!-- 选择题区域 -->
+        <div id="page-choice">
+            <div class="question-card">
+                <p class="question-text" id="questionText"></p>
+            </div>
+            <div class="options-wrapper" id="optionsContainer"></div>
+        </div>
+
+        <!-- 简答题区域 -->
+        <div class="essay-area" id="page-essay">
+            <div class="question-card">
+                <p class="question-text" id="essayQuestion"></p>
+            </div>
+            <textarea id="essayInput" placeholder="在此输入你的长篇大论...（至少200字）"></textarea>
+            <div class="warning" id="essayWarning"></div>
+            <button class="submit-btn" onclick="handleEssaySubmit()">提交夸夸</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="progress-text" id="progressText"></div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 最终总结弹窗 -->
+<div class="modal-overlay" id="summaryModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🎉 作答完毕！ 🎉</h2>
+        </div>
+        <div class="modal-body" id="summaryContent">
+            <!-- 总结内容将在这里动态生成 -->
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn" onclick="restartQuiz()">再来一局</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 1. 核心题库数据 (严格按照你的流程图录入)
+    // ==========================================
+    const questions = [
+        {
+            type: 'choice',
+            title: "为什么要打我",
+            options: [
+                { text: "A.0517", tip: "“不给失误的机会啊，苛刻”" },
+                { text: "B.因为zx", tip: "“吃醋了，体会到我之前的感觉了吧”" },
+                { text: "C.因为zx和17相关", tip: "“啧啧啧，已解释一万遍”" },
+                { text: "D.纯粹想打我", tip: "“纯纯母老虎”" }
+            ]
+        },
+        {
+            type: 'choice',
+            title: "是不是已经想好打死我，找下一个男朋友了",
+            options: [
+                { text: "A.是", tip: "“寒心”" },
+                { text: "B.不是", tip: "“算你有良心”" },
+                { text: "C.你管我", tip: "“母老虎”" },
+                { text: "D.你真聪明", tip: "“呵呵”" }
+            ]
+        },
+        {
+            type: 'choice',
+            title: "今天中午按时吃饭了吗",
+            options: [
+                { text: "A.吃了", tip: "“你哄鬼呢，中午一点喊着睡觉”" },
+                { text: "B.没吃", tip: "“算你诚实，以后记得按时吃饭”" },
+                { text: "C.你管我", tip: "“想让谁管你，tell me！”" }
+            ]
+        },
+        {
+            type: 'essay',
+            title: "请夸你男朋友200字，后面有惊喜（简答题）"
+        }
+    ];
+
+    // ==========================================
+    // 2. 核心变量与状态管理
+    // ==========================================
+    let currentQuestionIndex = 0;
+    const totalQuestions = questions.length;
+    let userAnswers = []; // 新增：用于存储用户的所有回答
+
+    // ==========================================
+    // 3. DOM 元素获取
+    // ==========================================
+    const questionTextEl = document.getElementById('questionText');
+    const optionsContainerEl = document.getElementById('optionsContainer');
+    const essayAreaEl = document.getElementById('page-essay');
+    const essayQuestionEl = document.getElementById('essayQuestion');
+    const essayInputEl = document.getElementById('essayInput');
+    const essayWarningEl = document.getElementById('essayWarning');
+    const progressTextEl = document.getElementById('progressText');
+    const progressBarFillEl = document.getElementById('progressBarFill');
+    const summaryModalEl = document.getElementById('summaryModal');
+    const summaryContentEl = document.getElementById('summaryContent');
+
+    // ==========================================
+    // 4. 核心功能函数
+    // ==========================================
+
+    function renderQuestion() {
+        if (currentQuestionIndex >= totalQuestions) {
+            showSummaryModal();
+            return;
+        }
+
+        const currentQ = questions[currentQuestionIndex];
+        
+        // 更新进度
+        const progressPercent = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+        progressTextEl.innerText = `第 ${currentQuestionIndex + 1} 题 / 共 ${totalQuestions} 题`;
+        progressBarFillEl.style.width = `${progressPercent}%`;
+
+        // 切换页面显示
+        document.getElementById('page-choice').style.display = 'none';
+        essayAreaEl.classList.remove('active');
+
+        if (currentQ.type === 'choice') {
+            renderChoiceQuestion(currentQ);
+        } else if (currentQ.type === 'essay') {
+            renderEssayQuestion(currentQ);
+        }
+    }
+
+    function renderChoiceQuestion(data) {
+        document.getElementById('page-choice').style.display = 'block';
+        questionTextEl.innerText = data.title;
+        optionsContainerEl.innerHTML = '';
+
+        data.options.forEach(option => {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.innerText = option.text;
+            button.onclick = () => handleOptionClick(option.tip, option.text, data.title);
+            optionsContainerEl.appendChild(button);
+        });
+    }
+
+    function renderEssayQuestion(data) {
+        essayAreaEl.classList.add('active');
+        essayQuestionEl.innerText = data.title;
+        essayInputEl.value = '';
+        essayWarningEl.innerText = '';
+    }
+
+    /**
+     * 处理选项点击
+     */
+    function handleOptionClick(tip, selectedText, questionTitle) {
+        alert(tip);
+        // 存储答案
+        userAnswers.push({ question: questionTitle, answer: selectedText, tip: tip });
+        currentQuestionIndex++;
+        setTimeout(renderQuestion, 300);
+    }
+
+    /**
+     * 处理简答题提交
+     */
+    function handleEssaySubmit() {
+        const inputText = essayInputEl.value.trim();
+        if (inputText.length < 200) {
+            essayWarningEl.innerText = '字数不够哦！请继续夸满200字，不然没有惊喜！';
+            if (navigator.vibrate) navigator.vibrate(200);
+            return;
+        }
+        essayWarningEl.innerText = '';
+        // 存储答案
+        userAnswers.push({ question: questions[currentQuestionIndex].title, answer: inputText, tip: "字数达标！恭喜获得隐藏惊喜！" });
+        currentQuestionIndex++;
+        setTimeout(renderQuestion, 300);
+    }
+
+    /**
+     * 显示最终总结弹窗
+     */
+    function showSummaryModal() {
+        document.querySelector('.app-container').style.display = 'none';
+        let html = "";
+        userAnswers.forEach((item, index) => {
+            html += `🔹 第 ${index + 1} 题：【${item.question}】\n`;
+            html += `👉 你的回答：${item.answer}\n`;
+            html += `💡 系统判词：${item.tip}\n\n`;
+        });
+        html += `\n\n✨ ⚠️ 最后一个页面弹出一句话：“你真信啊，略略略”`;
+        summaryContentEl.innerText = html;
+        summaryModalEl.classList.add('active');
+    }
+
+    function restartQuiz() {
+        summaryModalEl.classList.remove('active');
+        currentQuestionIndex = 0;
+        userAnswers = [];
+        document.querySelector('.app-container').style.display = 'flex';
+        renderQuestion();
+    }
+
+    // ==========================================
+    // 5. 程序启动
+    // ==========================================
+    window.onload = () => {
+        renderQuestion();
+    };
+</script>
+
+</body>
+</html>
